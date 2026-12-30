@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KUNLIK YANGILIK.UZ — Ўзбекистон ва жаҳон янгиликлари</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            800: '#173668',
+                            900: '#0d2b5c',
+                            950: '#081d40',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Merriweather', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter & Merriweather -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* Custom clean scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Smooth modal animation */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.97) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate { animation: modalFadeIn 0.2s ease-out forwards; }
+
+        /* Compact mode overrides */
+        body.compact-mode .article-summary { display: none; }
+        body.compact-mode .news-card-img { height: 8.5rem; }
+    </style>
+</head>
+<body class="bg-[#f8f9fb] text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 overflow-x-hidden">
+
+    <!-- ==================== HEADER & NAVIGATION ==================== -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Top Row -->
+            <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+                <!-- Brand Logo -->
+                <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-1.5 group shrink-0">
+                    <span class="text-lg sm:text-2xl font-black tracking-tight text-navy-900 dark:text-white leading-none">
+                        KUNLIK<span class="text-navy-800 dark:text-blue-400"> YANGILIK</span>
+                    </span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-navy-900 dark:bg-blue-600 text-white text-[10px] sm:text-xs font-extrabold tracking-tight group-hover:scale-105 transition-transform shadow-sm">
+                        UZ
+                    </span>
+                </a>
+
+                <!-- Live Search Bar -->
+                <div class="relative flex-1 min-w-[180px] max-w-md order-3 md:order-2 w-full md:w-auto">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder="Қидирув..."
+                        class="w-full pl-10 pr-8 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-navy-800 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 rounded-full outline-none transition-all placeholder:text-slate-400"
+                    />
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <!-- Right Controls: Language Switcher, Admin Panel, Theme, Telegram -->
+                <div class="flex items-center gap-1.5 sm:gap-2 order-2 md:order-3">
+                    <!-- 3-Way Language & Script Switcher (Ўз / O‘z / Ру) -->
+                    <div class="inline-flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-full border border-slate-200 dark:border-slate-700" role="group" aria-label="Language switcher">
+                        <button onclick="setLanguage('cyr')" data-lang="cyr" class="lang-btn px-2.5 py-1 text-[11px] font-bold rounded-full transition-all cursor-pointer">Ўз</button>
+                        <button onclick="setLanguage('lat')" data-lang="lat" class="lang-btn px-2.5 py-1 text-[11px] font-bold rounded-full transition-all cursor-pointer">O‘z</button>
+                        <button onclick="setLanguage('ru')" data-lang="ru" class="lang-btn px-2.5 py-1 text-[11px] font-bold rounded-full transition-all cursor-pointer">Ру</button>
+                    </div>
+
+                    <!-- Admin Panel Button -->
+                    <button
+                        onclick="openAdminPanel()"
+                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-bold rounded-full bg-amber-50 text-amber-800 hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-300 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800 transition-colors cursor-pointer"
+                        title="Admin Panel"
+                    >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <span id="adminBtnLabel" class="hidden sm:inline">Админ</span>
+                    </button>
+
+                    <!-- Dark Mode Toggle -->
+                    <button
+                        id="themeToggle"
+                        onclick="toggleTheme()"
+                        class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                        title="Theme"
+                    >
+                        <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                    </button>
+
+                    <!-- Telegram CTA -->
+                    <a
+                        id="headerTgLink"
+                        href="https://t.me/kunlik_yangilik_uz"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-full bg-navy-900 hover:bg-navy-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white transition-all shadow-sm"
+                    >
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                        <span class="hidden sm:inline">Telegram</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Category Navigation Bar & Info Strip -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 py-2">
+                <nav id="categoryNav" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5 flex-1">
+                    <!-- Populated by JS -->
+                </nav>
+
+                <!-- Quick Info Pills (Desktop) -->
+                <div class="hidden xl:flex items-center gap-2 shrink-0 pl-4 border-l border-slate-200 dark:border-slate-700">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-900/20 text-xs font-medium text-slate-700 dark:text-slate-200">
+                        <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        <span class="font-bold">+15°C</span>
+                        <span id="weatherCity" class="text-slate-500 dark:text-slate-400">Андижон</span>
+                    </div>
+
+                    <div class="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs">
+                        <span class="inline-flex items-center gap-1"><span class="font-bold text-slate-500 dark:text-slate-400">USD</span> <b class="text-slate-900 dark:text-white">12 910</b> <span class="text-[10px] text-emerald-600 font-semibold">+22</span></span>
+                        <span class="inline-flex items-center gap-1"><span class="font-bold text-slate-500 dark:text-slate-400">EUR</span> <b class="text-slate-900 dark:text-white">13 480</b> <span class="text-[10px] text-emerald-600 font-semibold">+18</span></span>
+                        <span class="inline-flex items-center gap-1"><span class="font-bold text-slate-500 dark:text-slate-400">RUB</span> <b class="text-slate-900 dark:text-white">128.5</b> <span class="text-[10px] text-rose-500 font-semibold">-0.4</span></span>
+                    </div>
+
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs text-slate-600 dark:text-slate-300 select-none pl-1">
+                        <span id="compactLabel">Компакт</span>
+                        <div class="relative">
+                            <input type="checkbox" id="compactToggle" onchange="toggleCompact()" class="sr-only peer">
+                            <div class="w-8 h-4 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-navy-900 dark:peer-checked:bg-blue-600"></div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== BREAKING NEWS ALERT BANNER ==================== -->
+    <div id="breakingBannerWrapper" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        <div onclick="openHeroArticle()" class="flex items-center gap-3 p-3 sm:px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer hover:border-navy-800/40 dark:hover:border-blue-500/40 transition-colors group">
+            <div class="w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 animate-pulse" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z" opacity="0.3"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                    <span id="breakingLabel">Тезкор хабар</span>
+                    <span class="text-slate-300 dark:text-slate-600">•</span>
+                    <span id="breakingTime" class="text-slate-500 dark:text-slate-400 font-medium">Бугун</span>
+                </div>
+                <p id="breakingText" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate group-hover:text-navy-800 dark:group-hover:text-blue-400 transition-colors"></p>
+            </div>
+            <svg class="w-5 h-5 text-slate-400 group-hover:text-navy-900 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all shrink-0 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+    </div>
+
+    <!-- ==================== MOBILE INFO BAR ==================== -->
+    <div class="xl:hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-xs">
+            <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-semibold">
+                ☀️ +15°C <span id="weatherCityMobile">Андижон</span>
+            </span>
+            <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><b class="text-slate-500">USD</b> <b>12 910</b> <span class="text-emerald-600 text-[10px]">+22</span></span>
+            <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><b class="text-slate-500">EUR</b> <b>13 480</b> <span class="text-emerald-600 text-[10px]">+18</span></span>
+            <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><b class="text-slate-500">RUB</b> <b>128.5</b> <span class="text-rose-500 text-[10px]">-0.4</span></span>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+            <!-- LEFT / MAIN COLUMN -->
+            <div class="lg:col-span-8 xl:col-span-9 space-y-6">
+                <!-- Filter Status Banner -->
+                <div id="filterStatus" class="hidden flex items-center justify-between bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 rounded-xl px-4 py-2.5 text-sm">
+                    <span id="filterStatusText" class="text-navy-900 dark:text-blue-200 font-medium"></span>
+                    <button id="showAllBtn" onclick="resetFilters()" class="text-xs font-bold text-navy-900 dark:text-blue-400 hover:underline cursor-pointer">Барчасини кўрсатиш</button>
+                </div>
+
+                <!-- Featured Hero Article -->
+                <article id="heroSection" onclick="openHeroArticle()" class="grid grid-cols-1 md:grid-cols-12 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow cursor-pointer group bg-navy-900">
+                    <div class="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 text-white">
+                        <div>
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                                <span id="heroCategory" class="text-xs font-bold uppercase tracking-wider text-blue-200"></span>
+                            </div>
+                            <h1 id="heroTitle" class="text-2xl sm:text-3xl font-extrabold leading-tight mb-4 group-hover:text-blue-200 transition-colors"></h1>
+                            <p id="heroSummary" class="article-summary text-sm sm:text-base text-slate-200/90 leading-relaxed line-clamp-4"></p>
+                        </div>
+                        <div class="flex items-center justify-between pt-6 mt-4 border-t border-white/10 text-xs text-slate-300">
+                            <span id="heroDate" class="flex items-center gap-1.5"></span>
+                            <span id="heroReadMore" class="font-semibold text-white group-hover:translate-x-1 transition-transform inline-flex items-center gap-1"></span>
+                        </div>
+                    </div>
+                    <div class="md:col-span-6 relative min-h-[240px] md:min-h-[340px] bg-slate-800 overflow-hidden">
+                        <img id="heroImage" src="" alt="Hero" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='https://placehold.co/900x600/0d2b5c/ffffff?text=KUNLIK+YANGILIK.UZ'"/>
+                        <div id="heroBadge" class="absolute bottom-3 left-3 bg-navy-900/85 backdrop-blur-sm text-white text-[11px] font-bold px-3 py-1 rounded-full tracking-wide uppercase"></div>
+                    </div>
+                </article>
+
+                <!-- Section Heading -->
+                <div class="flex items-center justify-between pt-2">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-navy-900 dark:bg-blue-500"></span>
+                        <span id="gridHeading">Асосий янгиликлар</span>
+                    </h2>
+                    <span id="articleCount" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
+                </div>
+
+                <!-- News Grid -->
+                <div id="newsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5"></div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <svg class="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <p id="emptyTitle" class="text-slate-600 dark:text-slate-300 font-semibold"></p>
+                    <p id="emptySubtitle" class="text-xs text-slate-400 mt-1"></p>
+                    <button id="emptyBtn" onclick="resetFilters()" class="mt-4 px-4 py-2 text-xs font-bold rounded-full bg-navy-900 text-white hover:bg-navy-800 transition-colors cursor-pointer"></button>
+                </div>
+            </div>
+
+            <!-- RIGHT SIDEBAR -->
+            <aside class="lg:col-span-4 xl:col-span-3 space-y-6">
+                <!-- Latest News -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+                        <h3 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                            <span class="relative flex h-2.5 w-2.5">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-navy-800 dark:bg-blue-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-navy-900 dark:bg-blue-500"></span>
+                            </span>
+                            <span id="latestHeading">Сўнгги янгиликлар</span>
+                        </h3>
+                        <span id="onlineBadge" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Онлайн</span>
+                    </div>
+                    <div id="latestList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+                    <button id="moreNewsBtn" onclick="resetFilters()" class="w-full mt-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors flex items-center justify-center gap-1 cursor-pointer"></button>
+                </div>
+
+                <!-- Telegram Channel Promo Card -->
+                <div class="rounded-2xl overflow-hidden shadow-md bg-gradient-to-br from-[#0d2b5c] to-[#173668] text-white p-5 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-white fill-current" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                        </div>
+                        <div>
+                            <div id="tgCardSubtitle" class="text-[11px] font-semibold text-blue-200 uppercase tracking-wider"></div>
+                            <div class="font-extrabold text-sm leading-snug">Кунлик_янгилик_уз</div>
+                        </div>
+                    </div>
+                    <p id="tgCardDesc" class="text-sm text-slate-100 leading-relaxed"></p>
+                    <a id="tgCardLink" href="https://t.me/kunlik_yangilik_uz" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2.5 px-4 rounded-xl bg-white text-navy-900 font-extrabold text-xs hover:bg-blue-50 transition-colors shadow-sm"></a>
+                    <div class="bg-white/10 rounded-xl p-3.5 space-y-2 border border-white/10">
+                        <p id="tgBotDesc" class="text-xs text-slate-100 leading-relaxed"></p>
+                        <a id="tgBotLink" href="https://t.me/Kunlik_yangilik1_bot" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-amber-200 underline underline-offset-2">👉 @Kunlik_yangilik1_bot</a>
+                    </div>
+                    <div class="pt-2 border-t border-white/15 flex items-center justify-between text-xs">
+                        <span id="tgAdsLabel" class="text-slate-300"></span>
+                        <a id="tgAdsLink" href="https://t.me/uzbek_0775" target="_blank" rel="noopener noreferrer" class="font-bold text-white hover:text-blue-200 bg-white/15 px-2.5 py-1 rounded-full transition-colors">@uzbek_0775</a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+                <div class="space-y-3">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xl font-black tracking-tight text-navy-900 dark:text-white">KUNLIK<span class="text-navy-800 dark:text-blue-400"> YANGILIK</span></span>
+                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-navy-900 dark:bg-blue-600 text-white text-[10px] font-extrabold">UZ</span>
+                    </div>
+                    <p id="footerDesc" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm"></p>
+                </div>
+                <div class="space-y-2">
+                    <h4 id="footerCatsTitle" class="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white"></h4>
+                    <div id="footerCats" class="flex flex-wrap gap-2 text-xs text-slate-600 dark:text-slate-400"></div>
+                </div>
+                <div class="space-y-2 text-xs">
+                    <h4 id="footerContactTitle" class="font-extrabold uppercase tracking-wider text-slate-900 dark:text-white"></h4>
+                    <ul class="space-y-1.5 text-slate-600 dark:text-slate-400">
+                        <li>📢 <span id="footerChannelLabel"></span>: <a id="footerTgLink" href="https://t.me/kunlik_yangilik_uz" target="_blank" class="font-semibold text-navy-900 dark:text-blue-400 hover:underline">t.me/kunlik_yangilik_uz</a></li>
+                        <li>🤖 <span id="footerBotLabel"></span>: <a id="footerBotLink" href="https://t.me/Kunlik_yangilik1_bot" target="_blank" class="font-semibold text-navy-900 dark:text-blue-400 hover:underline">@Kunlik_yangilik1_bot</a></li>
+                        <li>💼 <span id="footerAdsLabel"></span>: <a id="footerAdsLink" href="https://t.me/uzbek_0775" target="_blank" class="font-semibold text-navy-900 dark:text-blue-400 hover:underline">@uzbek_0775</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
+                <span id="footerCopyright">© 2026 KUNLIK YANGILIK.UZ.</span>
+                <span id="footerRights"></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== ARTICLE READER MODAL ==================== -->
+    <div id="articleModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="if(event.target === this) closeArticleModal()">
+        <div class="modal-animate bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800">
+            <div class="relative h-56 sm:h-72 bg-slate-800">
+                <img id="modalImage" src="" alt="" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x450/0d2b5c/ffffff?text=KUNLIK+YANGILIK.UZ'">
+                <button onclick="closeArticleModal()" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-950/60 hover:bg-slate-950/80 text-white flex items-center justify-center transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+                <div class="absolute bottom-3 left-4 flex items-center gap-2">
+                    <span id="modalCategoryBadge" class="px-3 py-1 rounded-full bg-navy-900 text-white text-xs font-bold shadow-sm"></span>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <div class="flex items-center gap-3">
+                        <span id="modalDate" class="flex items-center gap-1"></span>
+                        <span>•</span>
+                        <span id="modalViews" class="flex items-center gap-1 font-semibold"></span>
+                        <span>•</span>
+                        <span id="modalAuthor" class="font-medium"></span>
+                    </div>
+                    <!-- Font Size Control -->
+                    <div class="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5">
+                        <button onclick="changeReaderFont(-1)" class="px-2 py-0.5 font-bold hover:bg-white dark:hover:bg-slate-700 rounded cursor-pointer" title="Кичрайтириш">A-</button>
+                        <button onclick="changeReaderFont(1)" class="px-2 py-0.5 font-bold hover:bg-white dark:hover:bg-slate-700 rounded cursor-pointer" title="Катталаштириш">A+</button>
+                    </div>
+                </div>
+
+                <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug font-serif"></h2>
+                <p id="modalSummary" class="text-sm sm:text-base font-medium text-slate-700 dark:text-slate-200 leading-relaxed bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border-l-4 border-navy-900 dark:border-blue-500"></p>
+                <div id="modalBody" class="text-base text-slate-700 dark:text-slate-300 leading-relaxed space-y-3 font-serif"></div>
+
+                <div class="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <button id="copyLinkBtn" onclick="copyShareLink()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"></button>
+                    <a id="modalTgShare" href="https://t.me/kunlik_yangilik_uz" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-bold transition-colors">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                        <span id="modalTgBtnLabel"></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN PANEL OVERLAY ==================== -->
+    <div id="adminModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/75 backdrop-blur-sm" onclick="if(event.target === this) closeAdminPanel()">
+        <div class="modal-animate bg-white dark:bg-slate-900 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+
+            <!-- Admin Header -->
+            <div class="flex items-center justify-between px-5 py-4 bg-navy-900 text-white shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold leading-tight">KUNLIK YANGILIK.UZ — Admin Panel</h3>
+                        <p class="text-[11px] text-blue-200">Yangiliklar va sayt sozlamalarini boshqarish</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="adminLogoutBtn" onclick="logoutAdmin()" class="hidden px-3 py-1.5 text-xs font-bold rounded-lg bg-white/10 hover:bg-white/20 transition-colors cursor-pointer">Chiqish</button>
+                    <button onclick="closeAdminPanel()" class="p-1.5 rounded-lg hover:bg-white/15 transition-colors cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- LOGIN GATE -->
+            <div id="adminLoginScreen" class="p-5 sm:p-10 flex items-center justify-center flex-1 overflow-y-auto bg-white dark:bg-slate-950">
+                <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-2 sm:p-4 space-y-5">
+                    <div class="text-center mb-2">
+                        <div class="w-14 h-14 rounded-2xl bg-navy-900 dark:bg-blue-600 text-white flex items-center justify-center mx-auto mb-4 shadow-md">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </div>
+                        <h4 class="text-xl font-extrabold text-slate-900 dark:text-white">Admin tizimiga kirish</h4>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Davom etish uchun hisobingizga kiring</p>
+                    </div>
+                    <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                        <div>
+                            <label for="adminUser" class="block text-sm font-medium mb-2 text-slate-800 dark:text-slate-200">Email</label>
+                            <input id="adminUser" type="email" autocomplete="username" required placeholder="Elektron pochtangizni kiriting" class="w-full px-4 py-3.5 text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:focus:ring-violet-900 outline-none transition">
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label for="adminPass" class="block text-sm font-medium text-slate-800 dark:text-slate-200">Parol</label>
+                                <button type="button" onclick="showToast('Parolni tiklash server orqali sozlanishi kerak.')" class="text-xs text-slate-500 hover:text-violet-700 dark:hover:text-violet-300">Parolni unutdingizmi?</button>
+                            </div>
+                            <div class="relative">
+                                <input id="adminPass" type="password" autocomplete="current-password" required placeholder="Parolingizni kiriting" class="w-full px-4 py-3.5 pr-12 text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:focus:ring-violet-900 outline-none transition">
+                                <button type="button" onclick="toggleAdminPassword()" aria-label="Parolni ko‘rsatish yoki yashirish" class="absolute right-0 top-0 h-full w-12 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white">
+                                    <svg id="adminPasswordEye" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 cursor-pointer">
+                            <input id="adminRemember" type="checkbox" class="rounded border-slate-300">
+                            Meni eslab qolish
+                        </label>
+                        <p id="adminLoginError" class="hidden text-sm font-semibold text-rose-500 text-center">Email yoki parol noto‘g‘ri!</p>
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-[#a995a8] hover:bg-[#988397] text-white text-sm font-bold shadow-sm transition cursor-pointer">TIZIMGA KIRISH</button>
+                    </form>
+                    <div class="text-center text-sm text-slate-500 dark:text-slate-400 pt-1">
+                        Hali hisobingiz yo‘qmi?
+                        <button type="button" onclick="showToast('Admin hisobini faqat sayt egasi server orqali yaratadi.')" class="font-semibold text-violet-700 dark:text-violet-300 hover:underline">Ro‘yxatdan o‘tish</button>
+                    </div>
+                    <div class="flex items-center gap-3 py-1"><span class="h-px bg-slate-200 dark:bg-slate-700 flex-1"></span><span class="text-xs text-slate-400">yoki</span><span class="h-px bg-slate-200 dark:bg-slate-700 flex-1"></span></div>
+                    <button type="button" onclick="showToast('Kirish kaliti (Passkey) server va domen sozlangandan keyin ulanadi.')" class="w-full py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center justify-center gap-3">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v2M14 20h2M20 19v2"/></svg>
+                        Kirish kalitidan foydalanish
+                    </button>
+                </div>
+            </div>
+
+            <!-- ADMIN WORKSPACE (Tabs) -->
+            <div id="adminWorkspace" class="hidden flex-1 flex flex-col overflow-hidden">
+                <!-- Tab Buttons -->
+                <div class="flex items-center gap-1 px-4 sm:px-6 pt-3 border-b border-slate-200 dark:border-slate-800 overflow-x-auto no-scrollbar shrink-0 bg-slate-50 dark:bg-slate-950/40">
+                    <button onclick="switchAdminTab('dashboard')" data-tab="dashboard" class="admin-tab px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer shrink-0">📊 Statistika</button>
+                    <button onclick="switchAdminTab('articles')" data-tab="articles" class="admin-tab px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer shrink-0">📰 Yangiliklar</button>
+                    <button onclick="switchAdminTab('form')" data-tab="form" class="admin-tab px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer shrink-0">➕ Qo‘shish / Tahrirlash</button>
+                    <button onclick="switchAdminTab('settings')" data-tab="settings" class="admin-tab px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer shrink-0">⚙️ Sozlamalar</button>
+                </div>
+
+                <!-- Tab Content Area -->
+                <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+
+                    <!-- TAB 1: DASHBOARD -->
+                    <div id="tab-dashboard" class="admin-tab-panel space-y-6">
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="p-4 rounded-2xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/40">
+                                <p class="text-xs font-bold text-blue-700 dark:text-blue-300 uppercase">Jami maqolalar</p>
+                                <p id="statTotalArticles" class="text-3xl font-black text-navy-900 dark:text-white mt-1">0</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/40">
+                                <p class="text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase">Jami ko‘rishlar</p>
+                                <p id="statTotalViews" class="text-3xl font-black text-emerald-800 dark:text-emerald-300 mt-1">0</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40">
+                                <p class="text-xs font-bold text-amber-700 dark:text-amber-300 uppercase">Asosiy (Hero)</p>
+                                <p id="statHeroCount" class="text-3xl font-black text-amber-800 dark:text-amber-300 mt-1">1</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/40">
+                                <p class="text-xs font-bold text-rose-700 dark:text-rose-300 uppercase">Tezkor xabar</p>
+                                <p id="statBreakingStatus" class="text-lg font-black text-rose-700 dark:text-rose-300 mt-2">Yoniq</p>
+                            </div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <h4 class="font-extrabold text-sm text-slate-900 dark:text-white">Tezkor boshqaruv</h4>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Barcha o‘zgarishlar avtomatik ravishda brauzer xotirasida (localStorage) saqlanadi.</p>
+                            </div>
+                            <button onclick="openNewArticleForm()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 dark:bg-blue-600 text-white text-xs font-bold cursor-pointer">+ Yangi maqola yozish</button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: ARTICLES TABLE -->
+                    <div id="tab-articles" class="admin-tab-panel hidden space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <h4 class="font-extrabold text-sm text-slate-900 dark:text-white">Barcha maqolalar ro‘yxati</h4>
+                            <button onclick="openNewArticleForm()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">+ Yangi qo‘shish</button>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase font-bold">
+                                    <tr>
+                                        <th class="p-3">Maqola</th>
+                                        <th class="p-3 hidden sm:table-cell">Bo‘lim</th>
+                                        <th class="p-3 hidden md:table-cell">Sana</th>
+                                        <th class="p-3 text-center">Ko‘rish</th>
+                                        <th class="p-3 text-right">Amallar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminArticlesTable" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: ADD / EDIT ARTICLE FORM -->
+                    <div id="tab-form" class="admin-tab-panel hidden">
+                        <form id="adminArticleForm" onsubmit="saveAdminArticle(event)" class="space-y-4 max-w-3xl">
+                            <input type="hidden" id="editArticleId" value="">
+                            <h4 id="formHeading" class="font-extrabold text-base text-slate-900 dark:text-white">Yangi maqola qo‘shish</h4>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold mb-1">Sarlavha (O‘zbekcha Kirill yoki Lotin) *</label>
+                                    <input required id="formTitle" type="text" placeholder="Masalan: Andijonda yangi maktab ochildi" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-navy-800 dark:focus:border-blue-500 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold mb-1">Bo‘lim *</label>
+                                    <select id="formCategory" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-navy-800 outline-none">
+                                        <option value="Ўзбекистон">Ўзбекистон / O‘zbekiston</option>
+                                        <option value="Жаҳон">Жаҳон / Jahon</option>
+                                        <option value="Иқтисодиёт">Иқтисодиёт / Iqtisodiyot</option>
+                                        <option value="Жамият">Жамият / Jamiyat</option>
+                                        <option value="Фан-техника">Фан-техника / Fan-texnika</option>
+                                        <option value="Спорт">Спорт / Sport</option>
+                                        <option value="Нуқтаи назар">Нуқтаи назар / Nuqtai nazar</option>
+                                        <option value="Аудио">Аудио / Audio</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold mb-1">Muallif</label>
+                                    <input id="formAuthor" type="text" value="Tahririyat" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-navy-800 outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold mb-1">Rasm havolasi (URL) yoki kompyuterdan rasm yuklash</label>
+                                <input id="formImage" type="url" oninput="if(this.value.trim()){uploadedArticleImage='';document.getElementById('formImageFile').value='';showArticleImagePreview(this.value.trim());}" placeholder="https://..." class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-navy-800 outline-none">
+                                <div class="mt-3 p-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/50">
+                                    <label for="formImageFile" class="block text-sm font-bold mb-2 cursor-pointer">📁 Kompyuterdan rasm tanlash</label>
+                                    <input id="formImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="handleArticleImageFile(event)" class="block w-full text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                                    <p class="text-[11px] text-slate-500 mt-1">JPG, PNG, WEBP yoki GIF. Rasm avtomatik kichraytiriladi.</p>
+                                    <div id="formImagePreviewWrap" class="hidden mt-3">
+                                        <img id="formImagePreview" src="" alt="Rasm ko‘rinishi" class="w-full max-h-56 object-contain rounded-lg bg-slate-200 dark:bg-slate-700">
+                                        <button type="button" onclick="clearArticleImage()" class="mt-2 text-xs font-bold text-rose-600 hover:underline">Rasmni olib tashlash</button>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5 mt-2">
+                                    <button type="button" onclick="setPresetImg('https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=900&q=80')" class="text-[11px] px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 cursor-pointer">Yangilik</button>
+                                    <button type="button" onclick="setPresetImg('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=80')" class="text-[11px] px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 cursor-pointer">IT / Texnika</button>
+                                    <button type="button" onclick="setPresetImg('https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=900&q=80')" class="text-[11px] px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 cursor-pointer">Iqtisodiyot</button>
+                                    <button type="button" onclick="setPresetImg('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=900&q=80')" class="text-[11px] px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 cursor-pointer">Sport</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold mb-1">Qisqacha mazmuni (Lid) *</label>
+                                <textarea required id="formSummary" rows="2" placeholder="Maqola haqida qisqa ma’lumot..." class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-navy-800 outline-none resize-none"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold mb-1">To‘liq matn (har bir xatboshini yangi qatordan yozing) *</label>
+                                <textarea required id="formBody" rows="5" placeholder="Maqolaning to‘liq matni..." class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-navy-800 outline-none"></textarea>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-5 pt-1">
+                                <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                                    <input id="formFeatured" type="checkbox" class="rounded border-slate-300">
+                                    Asosiy (Hero) maqola qilish
+                                </label>
+                                <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                                    <input id="formBreaking" type="checkbox" class="rounded border-slate-300">
+                                    Tezkor xabar lentasiga chiqarish
+                                </label>
+                            </div>
+
+                            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                                <button type="button" onclick="switchAdminTab('articles')" class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 cursor-pointer">Bekor qilish</button>
+                                <button type="submit" class="px-5 py-2 text-xs font-bold rounded-xl bg-navy-900 hover:bg-navy-800 dark:bg-blue-600 text-white shadow-sm cursor-pointer">Saqlash va nashr qilish</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- TAB 4: SETTINGS -->
+                    <div id="tab-settings" class="admin-tab-panel hidden space-y-6 max-w-2xl">
+                        <form onsubmit="saveSettings(event)" class="space-y-4">
+                            <h4 class="font-extrabold text-base text-slate-900 dark:text-white">Tezkor xabar va Telegram sozlamalari</h4>
+                            <label class="inline-flex items-center gap-2.5 text-sm font-bold cursor-pointer">
+                                <input id="setBreakingEnabled" type="checkbox" class="rounded border-slate-300 w-4 h-4">
+                                Tepadagi "Tezkor xabar" lentasini ko‘rsatish
+                            </label>
+                            <div>
+                                <label class="block text-xs font-bold mb-1">Tezkor xabar matni</label>
+                                <input id="setBreakingText" type="text" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-navy-800 outline-none">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold mb-1">Telegram kanal</label>
+                                    <input id="setTgChannel" type="text" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold mb-1">Xabar boti</label>
+                                    <input id="setTgBot" type="text" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold mb-1">Reklama aloqa</label>
+                                    <input id="setTgAds" type="text" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 outline-none">
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                                <button type="button" onclick="resetDemoData()" class="px-4 py-2 text-xs font-bold rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-900/30 dark:text-rose-300 cursor-pointer">Demo ma’lumotlarni tiklash</button>
+                                <button type="submit" class="px-5 py-2 text-xs font-bold rounded-xl bg-navy-900 hover:bg-navy-800 dark:bg-blue-600 text-white cursor-pointer">Sozlamalarni saqlash</button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST ==================== -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        <span id="toastText"></span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // ================= TRANSLITERATION ENGINE (UZ CYRILLIC <-> LATIN) =================
+        function cyrToLat(text) {
+            if (!text) return "";
+            const map = {
+                'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Е':'E','Ё':'Yo','Ж':'J','З':'Z','И':'I','Й':'Y',
+                'К':'K','Л':'L','М':'M','Н':'N','О':'O','П':'P','Р':'R','С':'S','Т':'T','У':'U','Ф':'F',
+                'Х':'X','Ц':'Ts','Ч':'Ch','Ш':'Sh','Щ':'Sh','Ъ':'’','Ы':'I','Ь':'','Э':'E','Ю':'Yu','Я':'Ya',
+                'Ў':'O‘','Қ':'Q','Ғ':'G‘','Ҳ':'H',
+                'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'j','з':'z','и':'i','й':'y',
+                'к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f',
+                'х':'x','ц':'ts','ч':'ch','ш':'sh','щ':'sh','ъ':'’','ы':'i','ь':'','э':'e','ю':'yu','я':'ya',
+                'ў':'o‘','қ':'q','ғ':'g‘','ҳ':'h'
+            };
+            let res = text
+                .replace(/(^|[\s\n.,!?;:()«"'])Е/g, '$1Ye')
+                .replace(/(^|[\s\n.,!?;:()«"'])е/g, '$1ye');
+            return res.split('').map(ch => map[ch] !== undefined ? map[ch] : ch).join('');
+        }
+
+        function localizeText(cyrText, ruText = null) {
+            if (currentLang === 'ru' && ruText) return ruText;
+            if (currentLang === 'lat') return cyrToLat(cyrText);
+            return cyrText;
+        }
+
+        // ================= UI TRANSLATIONS =================
+        const I18N = {
+            cyr: {
+                search: "Қидирув...",
+                admin: "Админ",
+                weatherCity: "Андижон",
+                compact: "Компакт",
+                breaking: "Тезкор хабар",
+                today: "Бугун",
+                showAll: "Барчасини кўрсатиш",
+                readMore: "Батафсил",
+                heroBadge: "ҲАФТА ИЧИДА",
+                mainNews: "Асосий янгиликлар",
+                searchResults: "Қидирув натижалари",
+                articlesCount: "та мақола",
+                latestNews: "Сўнгги янгиликлар",
+                online: "Онлайн",
+                moreNews: "Кўпроқ янгилик",
+                emptyTitle: "Ҳеч қандай янгилик топилмади",
+                emptySub: "Бошқа калит сўз билан қидириб кўринг ёки фильтрни тозаланг.",
+                tgSubtitle: "Telegram канал",
+                tgDesc: "⭐️ Кунлик_янгилик_уз — барча туманлар бўйлаб энг оммалашган канал!",
+                tgBtn: "Каналга ўтиш",
+                tgBotDesc: "🗣 Хабарлар ва тезкор видеолар бўлса бизга юборинг, биз чиқарамиз!",
+                tgAds: "Реклама бўйича:",
+                footerDesc: "Ўзбекистон ва жаҳондаги энг сўнгги, тезкор ва ишончли хабарлар, таҳлилий мақолалар ҳамда видео репортажлар портали.",
+                footerCats: "Бўлимлар",
+                footerContact: "Расмий алоқа",
+                footerChannel: "Канал",
+                footerBot: "Хабар боти",
+                footerAds: "Реклама",
+                footerRights: "Материаллардан фойдаланилганда манба кўрсатилиши шарт.",
+                copyLink: "Ҳаволани нусхалаш",
+                modalTg: "Каналга обуна бўлиш",
+                copied: "Ҳавола нусхаланди!"
+            },
+            lat: {
+                search: "Qidiruv...",
+                admin: "Admin",
+                weatherCity: "Andijon",
+                compact: "Kompakt",
+                breaking: "Tezkor xabar",
+                today: "Bugun",
+                showAll: "Barchasini ko‘rsatish",
+                readMore: "Batafsil",
+                heroBadge: "HAFTA ICHIDA",
+                mainNews: "Asosiy yangiliklar",
+                searchResults: "Qidiruv natijalari",
+                articlesCount: "ta maqola",
+                latestNews: "So‘nggi yangiliklar",
+                online: "Onlayn",
+                moreNews: "Ko‘proq yangilik",
+                emptyTitle: "Hech qanday yangilik topilmadi",
+                emptySub: "Boshqa kalit so‘z bilan qidirib ko‘ring yoki filtrni tozalang.",
+                tgSubtitle: "Telegram kanal",
+                tgDesc: "⭐️ Kunlik_yangilik_uz — barcha tumanlar bo‘ylab eng ommalashgan kanal!",
+                tgBtn: "Kanalga o‘tish",
+                tgBotDesc: "🗣 Xabarlar va tezkor videolar bo‘lsa bizga yuboring, biz chiqaramiz!",
+                tgAds: "Reklama bo‘yicha:",
+                footerDesc: "O‘zbekiston va jahondagi eng so‘nggi, tezkor va ishonchli xabarlar, tahliliy maqolalar hamda video reportajlar portali.",
+                footerCats: "Bo‘limlar",
+                footerContact: "Rasmiy aloqa",
+                footerChannel: "Kanal",
+                footerBot: "Xabar boti",
+                footerAds: "Reklama",
+                footerRights: "Materiallardan foydalanilganda manba ko‘rsatilishi shart.",
+                copyLink: "Havolani nusxalash",
+                modalTg: "Kanalga obuna bo‘lish",
+                copied: "Havola nusxalandi!"
+            },
+            ru: {
+                search: "Поиск...",
+                admin: "Админ",
+                weatherCity: "Андижан",
+                compact: "Компакт",
+                breaking: "Срочно",
+                today: "Сегодня",
+                showAll: "Показать все",
+                readMore: "Подробнее",
+                heroBadge: "ЗА НЕДЕЛЮ",
+                mainNews: "Главные новости",
+                searchResults: "Результаты поиска",
+                articlesCount: "статей",
+                latestNews: "Последние новости",
+                online: "Онлайн",
+                moreNews: "Больше новостей",
+                emptyTitle: "Новости не найдены",
+                emptySub: "Попробуйте другое ключевое слово или сбросьте фильтр.",
+                tgSubtitle: "Telegram канал",
+                tgDesc: "⭐️ Kunlik_yangilik_uz — самый популярный канал по всем районам!",
+                tgBtn: "Перейти в канал",
+                tgBotDesc: "🗣 Если есть новости и срочные видео, присылайте нам — мы опубликуем!",
+                tgAds: "По рекламе:",
+                footerDesc: "Портал последних, оперативных и достоверных новостей Узбекистана и мира, аналитики и видеорепортажей.",
+                footerCats: "Разделы",
+                footerContact: "Контакты",
+                footerChannel: "Канал",
+                footerBot: "Бот новостей",
+                footerAds: "Реклама",
+                footerRights: "При использовании материалов ссылка на источник обязательна.",
+                copyLink: "Копировать ссылку",
+                modalTg: "Подписаться на канал",
+                copied: "Ссылка скопирована!"
+            }
+        };
+
+        const CATEGORIES = [
+            { id: "Барчаси", ru: "Все" },
+            { id: "Ўзбекистон", ru: "Узбекистан" },
+            { id: "Жаҳон", ru: "Мир" },
+            { id: "Иқтисодиёт", ru: "Экономика" },
+            { id: "Жамият", ru: "Общество" },
+            { id: "Фан-техника", ru: "Наука и техника" },
+            { id: "Спорт", ru: "Спорт" },
+            { id: "Нуқтаи назар", ru: "Мнение" },
+            { id: "Аудио", ru: "Аудио" }
+        ];
+
+        const CATEGORY_COLORS = {
+            "Ўзбекистон": "bg-rose-500",
+            "Жаҳон": "bg-amber-500",
+            "Иқтисодиёт": "bg-emerald-500",
+            "Жамият": "bg-blue-500",
+            "Фан-техника": "bg-indigo-500",
+            "Спорт": "bg-orange-500",
+            "Нуқтаи назар": "bg-purple-500",
+            "Аудио": "bg-cyan-500"
+        };
+
+        // ================= DEFAULT DEMO DATA =================
+        const DEFAULT_SETTINGS = {
+            breakingEnabled: true,
+            breakingText: "Андижон ва Фарғона водийсида янги транспорт лойиҳалари ҳамда инфратузилма ислоҳотлари бошланди",
+            tgChannel: "t.me/kunlik_yangilik_uz",
+            tgBot: "@Kunlik_yangilik1_bot",
+            tgAds: "@uzbek_0775"
+        };
+
+        const DEFAULT_ARTICLES = [
+            {
+                id: 1,
+                title: "Ўзбекистонда ҳафта дайжести: муҳим иқтисодий қарорлар, янги лойиҳалар ва жамиятдаги ўзгаришлар",
+                title_ru: "Дайджест недели в Узбекистане: важные экономические решения, новые проекты и изменения в обществе",
+                category: "Ўзбекистон",
+                date: "10:15 / 28.12.2026",
+                time: "10:15",
+                views: 14820,
+                author: "Таҳририят",
+                featured: true,
+                image: "https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=900&q=80",
+                summary: "Ўтган ҳафта давомида мамлакатда бир қатор муҳим ижтимоий-иқтисодий воқеалар юз берди. Вилоятларда инфратузилма янгиланиши ва рақамли хизматлар кенгайиши ҳақида батафсил.",
+                summary_ru: "За прошедшую неделю в стране произошёл ряд важных социально-экономических событий. Подробнее об обновлении инфраструктуры и расширении цифровых услуг.",
+                body: [
+                    "Ҳафта давомида Ўзбекистоннинг барча ҳудудларида, хусусан Андижон ва Фарғона водийсида йўл-транспорт инфратузилмасини яхшилашга қаратилган янги лойиҳаларга старт берилди.",
+                    "Иқтисодиёт соҳасида кичик ва ўрта бизнесни қўллаб-қувватлаш, экспорт ҳажмини ошириш ҳамда ёшлар учун янги иш ўринлари яратиш бўйича қатор имтиёзлар жорий этилди."
+                ],
+                body_ru: [
+                    "В течение недели во всех регионах Узбекистана, в частности в Андижане и Ферганской долине, стартовали новые проекты по улучшению дорожно-транспортной инфраструктуры.",
+                    "В сфере экономики введены льготы для поддержки малого и среднего бизнеса, роста экспорта и создания новых рабочих мест для молодёжи."
+                ]
+            },
+            {
+                id: 2,
+                title: "Андижонда замонавий IT-парк ва ёшлар коворкинг маркази фойдаланишга топширилди",
+                title_ru: "В Андижане открылся современный IT-парк и молодёжный коворкинг-центр",
+                category: "Фан-техника",
+                date: "09:50 / 28.12.2026",
+                time: "09:50",
+                views: 6430,
+                author: "А. Каримов",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=700&q=80",
+                summary: "Янги марказда дастурлаш, дизайн ва сунъий интеллект йўналишлари бўйича бепул ва имтиёзли курслар ташкил этилди.",
+                summary_ru: "В новом центре открыты бесплатные и льготные курсы по программированию, дизайну и искусственному интеллекту.",
+                body: [
+                    "Вилоят марказида қад ростлаган замонавий IT-мажмуа бир вақтнинг ўзида 500 дан ортиқ ёш мутахассисларни қабул қилиш имкониятига эга."
+                ],
+                body_ru: [
+                    "Современный IT-комплекс, построенный в областном центре, способен одновременно принимать более 500 молодых специалистов."
+                ]
+            },
+            {
+                id: 3,
+                title: "Марказий банк валюта курслари бўйича янгиланган маълумотларни эълон қилди",
+                title_ru: "Центральный банк объявил обновлённые курсы валют",
+                category: "Иқтисодиёт",
+                date: "09:20 / 28.12.2026",
+                time: "09:20",
+                views: 9120,
+                author: "Таҳририят",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=700&q=80",
+                summary: "АҚШ доллари ва евро курсларида бироз ўсиш кузатилди, Россия рубли эса пасайишни қайд этди.",
+                summary_ru: "Курсы доллара США и евро немного выросли, российский рубль показал небольшое снижение.",
+                body: [
+                    "Ўзбекистон Республикаси Марказий банки эълон қилган янги расмий курсларга кўра, 1 АҚШ доллари 12 910 сўмни ташкил этмоқда."
+                ],
+                body_ru: [
+                    "Согласно новым официальным курсам ЦБ Республики Узбекистан, 1 доллар США составляет 12 910 сумов."
+                ]
+            },
+            {
+                id: 4,
+                title: "Тошкентда меҳмонхона хизматларини экосертификатлаш масалалари муҳокама қилинди",
+                title_ru: "В Ташкенте обсудили вопросы экосертификации гостиничных услуг",
+                category: "Жамият",
+                date: "08:55 / 28.12.2026",
+                time: "08:55",
+                views: 3210,
+                author: "М. Солиева",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=700&q=80",
+                summary: "Туризм соҳасида экологик стандартларни жорий этиш хорижий сайёҳлар оқимини оширишга ёрдам беради.",
+                summary_ru: "Внедрение экологических стандартов в туризме поможет увеличить поток иностранных гостей.",
+                body: [
+                    "Учрашувда меҳмонхоналарда энергия тежамкор технологиялардан фойдаланиш бўйича тавсиялар берилди."
+                ],
+                body_ru: [
+                    "На встрече были даны рекомендации по использованию энергосберегающих технологий в отелях."
+                ]
+            },
+            {
+                id: 5,
+                title: "Футбол: Ўзбекистон миллий терма жамоасининг ўртоқлик учрашуви санаси маълум бўлди",
+                title_ru: "Футбол: стала известна дата товарищеского матча сборной Узбекистана",
+                category: "Спорт",
+                date: "08:30 / 28.12.2026",
+                time: "08:30",
+                views: 11040,
+                author: "Спорт бўлими",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=700&q=80",
+                summary: "Бош мураббий бўлажак йиғинга чақирилган футболчиларнинг кенгайтирилган рўйхатини эълон қилди.",
+                summary_ru: "Главный тренер объявил расширенный список игроков, вызванных на предстоящий сбор.",
+                body: [
+                    "Ўйинда асосий таркиб билан бир қаторда ёш иқтидорли футболчилар ҳам синовдан ўтказилади."
+                ],
+                body_ru: [
+                    "В матче наряду с основным составом будут проверены и молодые талантливые футболисты."
+                ]
+            },
+            {
+                id: 6,
+                title: "Жаҳон иқтисодиётида янги тенденциялар: 2027 йил учун экспертлар прогнози",
+                title_ru: "Новые тренды мировой экономики: прогноз экспертов на 2027 год",
+                category: "Жаҳон",
+                date: "07:45 / 28.12.2026",
+                time: "07:45",
+                views: 5780,
+                author: "Таҳлил",
+                featured: false,
+                image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=700&q=80",
+                summary: "Халқаро молия ташкилотлари яшил энергетика ва рақамли савдо соҳаларида тез ўсиш кутилаётганини билдирди.",
+                summary_ru: "Международные финансовые организации прогнозируют быстрый рост в сферах зелёной энергетики и цифровой торговли.",
+                body: [
+                    "Таҳлилчиларнинг фикрича, глобал инвестицияларнинг катта қисми сунъий интеллект инфратузилмасига йўналтирилади."
+                ],
+                body_ru: [
+                    "По мнению аналитиков, значительная часть глобальных инвестиций будет направлена в инфраструктуру искусственного интеллекта."
+                ]
+            }
+        ];
+
+        // ================= STATE & STORAGE =================
+        let currentLang = localStorage.getItem('ky_lang') || 'cyr';
+        let articles = JSON.parse(localStorage.getItem('ky_articles')) || DEFAULT_ARTICLES;
+        let settings = JSON.parse(localStorage.getItem('ky_settings')) || DEFAULT_SETTINGS;
+        let isAdminLoggedIn = localStorage.getItem('ky_admin_auth') === '1';
+
+        let activeCategory = "Барчаси";
+        let searchQuery = "";
+        let readerFontSize = 16;
+        let uploadedArticleImage = "";
+
+        function showArticleImagePreview(src) {
+            const wrap = document.getElementById('formImagePreviewWrap');
+            const preview = document.getElementById('formImagePreview');
+            if (!src) {
+                preview.removeAttribute('src');
+                wrap.classList.add('hidden');
+                return;
+            }
+            preview.src = src;
+            wrap.classList.remove('hidden');
+        }
+
+        function clearArticleImage() {
+            uploadedArticleImage = "";
+            document.getElementById('formImageFile').value = "";
+            document.getElementById('formImage').value = "";
+            showArticleImagePreview("");
+        }
+
+        function handleArticleImageFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast("Faqat rasm faylini tanlang!");
+                event.target.value = "";
+                return;
+            }
+            if (file.size > 12 * 1024 * 1024) {
+                showToast("Rasm hajmi 12 MB dan kichik bo‘lsin!");
+                event.target.value = "";
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxWidth = 1400;
+                    const scale = Math.min(1, maxWidth / img.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    uploadedArticleImage = canvas.toDataURL('image/jpeg', 0.76);
+                    document.getElementById('formImage').value = "";
+                    showArticleImagePreview(uploadedArticleImage);
+                    showToast("Rasm yuklandi!");
+                };
+                img.onerror = function() { showToast("Rasmni ochib bo‘lmadi. Boshqa rasm tanlang."); };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function persistData() {
+            localStorage.setItem('ky_articles', JSON.stringify(articles));
+            localStorage.setItem('ky_settings', JSON.stringify(settings));
+        }
+
+        // ================= INITIALIZATION =================
+        function init() {
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim().toLowerCase();
+                document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+                renderSite();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeArticleModal();
+                    closeAdminPanel();
+                }
+            });
+
+            applyLanguageUI();
+            renderSite();
+        }
+
+        // ================= LANGUAGE SWITCHER =================
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('ky_lang', lang);
+            applyLanguageUI();
+            renderSite();
+            showToast(lang === 'lat' ? "O‘zbekcha (Lotin)" : lang === 'ru' ? "Русский язык" : "Ўзбекча (Кирилл)");
+        }
+
+        function applyLanguageUI() {
+            const t = I18N[currentLang];
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                const active = btn.dataset.lang === currentLang;
+                btn.className = `lang-btn px-2.5 py-1 text-[11px] font-bold rounded-full transition-all cursor-pointer ${
+                    active ? 'bg-navy-900 text-white dark:bg-blue-600 shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-navy-900 dark:hover:text-white'
+                }`;
+            });
+
+            document.getElementById('searchInput').placeholder = t.search;
+            document.getElementById('adminBtnLabel').textContent = t.admin;
+            document.getElementById('weatherCity').textContent = t.weatherCity;
+            document.getElementById('weatherCityMobile').textContent = t.weatherCity;
+            document.getElementById('compactLabel').textContent = t.compact;
+            document.getElementById('breakingLabel').textContent = t.breaking;
+            document.getElementById('breakingTime').textContent = t.today;
+            document.getElementById('showAllBtn').textContent = t.showAll;
+            document.getElementById('heroBadge').textContent = t.heroBadge;
+            document.getElementById('latestHeading').textContent = t.latestNews;
+            document.getElementById('onlineBadge').textContent = t.online;
+            document.getElementById('moreNewsBtn').textContent = t.moreNews;
+            document.getElementById('emptyTitle').textContent = t.emptyTitle;
+            document.getElementById('emptySubtitle').textContent = t.emptySub;
+            document.getElementById('emptyBtn').textContent = t.showAll;
+            document.getElementById('tgCardSubtitle').textContent = t.tgSubtitle;
+            document.getElementById('tgCardDesc').textContent = t.tgDesc;
+            document.getElementById('tgCardLink').textContent = `${t.tgBtn} (${settings.tgChannel})`;
+            document.getElementById('tgBotDesc').textContent = t.tgBotDesc;
+            document.getElementById('tgAdsLabel').textContent = t.tgAds;
+            document.getElementById('footerDesc').textContent = t.footerDesc;
+            document.getElementById('footerCatsTitle').textContent = t.footerCats;
+            document.getElementById('footerContactTitle').textContent = t.footerContact;
+            document.getElementById('footerChannelLabel').textContent = t.footerChannel;
+            document.getElementById('footerBotLabel').textContent = t.footerBot;
+            document.getElementById('footerAdsLabel').textContent = t.footerAds;
+            document.getElementById('footerRights').textContent = t.footerRights;
+            document.getElementById('copyLinkBtn').textContent = t.copyLink;
+            document.getElementById('modalTgBtnLabel').textContent = t.modalTg;
+        }
+
+        function getCategoryLabel(catId) {
+            const found = CATEGORIES.find(c => c.id === catId);
+            if (!found) return localizeText(catId);
+            if (currentLang === 'ru') return found.ru;
+            return localizeText(found.id);
+        }
+
+        // ================= RENDER SITE =================
+        function renderSite() {
+            const t = I18N[currentLang];
+
+            // Telegram links sync
+            const tgUrl = settings.tgChannel.startsWith('http') ? settings.tgChannel : `https://${settings.tgChannel}`;
+            const botUrl = `https://t.me/${settings.tgBot.replace('@', '')}`;
+            const adsUrl = `https://t.me/${settings.tgAds.replace('@', '')}`;
+            document.getElementById('headerTgLink').href = tgUrl;
+            document.getElementById('tgCardLink').href = tgUrl;
+            document.getElementById('tgBotLink').href = botUrl;
+            document.getElementById('tgBotLink').textContent = `👉 ${settings.tgBot}`;
+            document.getElementById('tgAdsLink').href = adsUrl;
+            document.getElementById('tgAdsLink').textContent = settings.tgAds;
+            document.getElementById('footerTgLink').href = tgUrl;
+            document.getElementById('footerTgLink').textContent = settings.tgChannel;
+            document.getElementById('footerBotLink').href = botUrl;
+            document.getElementById('footerBotLink').textContent = settings.tgBot;
+            document.getElementById('footerAdsLink').href = adsUrl;
+            document.getElementById('footerAdsLink').textContent = settings.tgAds;
+
+            // Breaking banner
+            const bannerWrap = document.getElementById('breakingBannerWrapper');
+            bannerWrap.classList.toggle('hidden', !settings.breakingEnabled);
+            document.getElementById('breakingText').textContent = localizeText(settings.breakingText);
+
+            // Categories nav & footer
+            document.getElementById('categoryNav').innerHTML = CATEGORIES.map(cat => {
+                const isActive = cat.id === activeCategory;
+                return `<button onclick="selectCategory('${cat.id}')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide transition-colors cursor-pointer ${
+                    isActive ? 'bg-navy-900 text-white dark:bg-blue-600 shadow-sm' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }">${getCategoryLabel(cat.id)}</button>`;
+            }).join('');
+
+            document.getElementById('footerCats').innerHTML = CATEGORIES.slice(1).map(cat =>
+                `<button onclick="selectCategory('${cat.id}')" class="hover:text-navy-900 dark:hover:text-blue-400 cursor-pointer">${getCategoryLabel(cat.id)}</button>`
+            ).join('<span>•</span>');
+
+            // Hero article
+            const hero = articles.find(a => a.featured) || articles[0];
+            const showHero = activeCategory === "Барчаси" && !searchQuery && !!hero;
+            document.getElementById('heroSection').classList.toggle('hidden', !showHero);
+            if (hero) {
+                document.getElementById('heroCategory').textContent = getCategoryLabel(hero.category);
+                document.getElementById('heroTitle').textContent = localizeText(hero.title, hero.title_ru);
+                document.getElementById('heroSummary').textContent = localizeText(hero.summary, hero.summary_ru);
+                document.getElementById('heroDate').textContent = hero.date;
+                document.getElementById('heroReadMore').textContent = `${t.readMore} →`;
+                document.getElementById('heroImage').src = hero.image;
+            }
+
+            // Filter articles
+            const filtered = articles.filter(a => {
+                const matchCat = activeCategory === "Барчаси" || a.category === activeCategory;
+                const displayTitle = localizeText(a.title, a.title_ru).toLowerCase();
+                const displaySum = localizeText(a.summary, a.summary_ru).toLowerCase();
+                const matchSearch = !searchQuery || displayTitle.includes(searchQuery) || displaySum.includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            document.getElementById('filterStatus').classList.toggle('hidden', showHero);
+            if (!showHero) {
+                document.getElementById('filterStatusText').textContent = `${getCategoryLabel(activeCategory)} ${searchQuery ? `• "${searchQuery}"` : ''} (${filtered.length})`;
+                document.getElementById('gridHeading').textContent = activeCategory !== "Барчаси" ? getCategoryLabel(activeCategory) : t.searchResults;
+            } else {
+                document.getElementById('gridHeading').textContent = t.mainNews;
+            }
+
+            const gridItems = showHero ? filtered.filter(a => a.id !== hero.id) : filtered;
+            document.getElementById('articleCount').textContent = `${gridItems.length} ${t.articlesCount}`;
+
+            if (gridItems.length === 0) {
+                document.getElementById('newsGrid').innerHTML = '';
+                document.getElementById('emptyState').classList.remove('hidden');
+            } else {
+                document.getElementById('emptyState').classList.add('hidden');
+                document.getElementById('newsGrid').innerHTML = gridItems.map(a => {
+                    const dot = CATEGORY_COLORS[a.category] || 'bg-slate-400';
+                    return `
+                        <article onclick="openArticle(${a.id})" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md hover:border-navy-800/30 transition-all cursor-pointer flex flex-col group">
+                            <div class="news-card-img relative h-44 bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                <img src="${a.image}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='https://placehold.co/600x400/0d2b5c/ffffff?text=KUNLIK+YANGILIK'"/>
+                            </div>
+                            <div class="p-4 flex flex-col flex-1 justify-between">
+                                <div>
+                                    <h3 class="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white leading-snug line-clamp-3 group-hover:text-navy-800 dark:group-hover:text-blue-400 transition-colors">
+                                        ${localizeText(a.title, a.title_ru)}
+                                    </h3>
+                                    <p class="article-summary text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2 leading-relaxed">
+                                        ${localizeText(a.summary, a.summary_ru)}
+                                    </p>
+                                </div>
+                                <div class="flex items-center justify-between pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+                                    <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-1.5 h-1.5 rounded-full ${dot}"></span>${getCategoryLabel(a.category)}</span>
+                                    <span>${a.date}</span>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            // Latest news sidebar
+            document.getElementById('latestList').innerHTML = articles.slice(0, 7).map(a => {
+                const dot = CATEGORY_COLORS[a.category] || 'bg-slate-400';
+                return `
+                    <div onclick="openArticle(${a.id})" class="py-3 first:pt-0 last:pb-0 cursor-pointer group">
+                        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                            <span class="inline-flex items-center gap-1.5 font-semibold text-slate-500 dark:text-slate-400"><span class="w-1.5 h-1.5 rounded-full ${dot}"></span>${getCategoryLabel(a.category)}</span>
+                            <span>${a.time}</span>
+                        </div>
+                        <h4 class="text-xs sm:text-[13px] font-bold text-slate-800 dark:text-slate-200 leading-snug group-hover:text-navy-800 dark:group-hover:text-blue-400 transition-colors">
+                            ${localizeText(a.title, a.title_ru)}
+                        </h4>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            renderSite();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function clearSearch() {
+            searchQuery = "";
+            document.getElementById('searchInput').value = "";
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderSite();
+        }
+
+        function resetFilters() {
+            activeCategory = "Барчаси";
+            clearSearch();
+        }
+
+        function openHeroArticle() {
+            const hero = articles.find(a => a.featured) || articles[0];
+            if (hero) openArticle(hero.id);
+        }
+
+        // ================= ARTICLE READER MODAL =================
+        function openArticle(id) {
+            const a = articles.find(item => item.id === id);
+            if (!a) return;
+
+            // Increment views and persist!
+            a.views = (Number(a.views) || 0) + 1;
+            persistData();
+
+            document.getElementById('modalImage').src = a.image;
+            document.getElementById('modalCategoryBadge').textContent = getCategoryLabel(a.category);
+            document.getElementById('modalDate').textContent = a.date;
+            document.getElementById('modalViews').textContent = `👁 ${a.views.toLocaleString()}`;
+            document.getElementById('modalAuthor').textContent = localizeText(a.author || 'Таҳририят');
+            document.getElementById('modalTitle').textContent = localizeText(a.title, a.title_ru);
+            document.getElementById('modalSummary').textContent = localizeText(a.summary, a.summary_ru);
+
+            const bodyArr = (currentLang === 'ru' && a.body_ru && a.body_ru.length) ? a.body_ru : (Array.isArray(a.body) ? a.body : [a.body]);
+            const bodyEl = document.getElementById('modalBody');
+            bodyEl.style.fontSize = `${readerFontSize}px`;
+            bodyEl.innerHTML = bodyArr.map(p => `<p>${currentLang === 'ru' && a.body_ru ? p : localizeText(p)}</p>`).join('');
+
+            document.getElementById('articleModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function changeReaderFont(delta) {
+            readerFontSize = Math.min(22, Math.max(13, readerFontSize + delta));
+            document.getElementById('modalBody').style.fontSize = `${readerFontSize}px`;
+        }
+
+        function closeArticleModal() {
+            document.getElementById('articleModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // ================= ADMIN PANEL =================
+        function openAdminPanel() {
+            document.getElementById('adminModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            updateAdminAuthView();
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function updateAdminAuthView() {
+            document.getElementById('adminLoginScreen').classList.toggle('hidden', isAdminLoggedIn);
+            document.getElementById('adminWorkspace').classList.toggle('hidden', !isAdminLoggedIn);
+            document.getElementById('adminLogoutBtn').classList.toggle('hidden', !isAdminLoggedIn);
+            if (isAdminLoggedIn) {
+                switchAdminTab('dashboard');
+                renderAdminData();
+            }
+        }
+
+        function toggleAdminPassword() {
+            const field = document.getElementById('adminPass');
+            const eye = document.getElementById('adminPasswordEye');
+            const showing = field.type === 'password';
+            field.type = showing ? 'text' : 'password';
+            eye.innerHTML = showing
+                ? '<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4-.8"/>'
+                : '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('adminUser').value.trim();
+            const p = document.getElementById('adminPass').value.trim();
+            if (u.toLowerCase() === 'admin@kunlikyangilik.uz' && p === '1234') {
+                isAdminLoggedIn = true;
+                if (document.getElementById('adminRemember').checked) localStorage.setItem('ky_admin_auth', '1');
+                document.getElementById('adminLoginError').classList.add('hidden');
+                updateAdminAuthView();
+                showToast("Admin panelga xush kelibsiz!");
+            } else {
+                document.getElementById('adminLoginError').classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            localStorage.removeItem('ky_admin_auth');
+            updateAdminAuthView();
+        }
+
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.admin-tab').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = `admin-tab px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer shrink-0 ${
+                    active ? 'border-navy-900 dark:border-blue-400 text-navy-900 dark:text-blue-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                }`;
+            });
+            document.querySelectorAll('.admin-tab-panel').forEach(panel => {
+                panel.classList.toggle('hidden', panel.id !== `tab-${tab}`);
+            });
+            if (tab === 'dashboard' || tab === 'articles' || tab === 'settings') renderAdminData();
+        }
+
+        function renderAdminData() {
+            // Stats
+            const totalViews = articles.reduce((sum, a) => sum + (Number(a.views) || 0), 0);
+            document.getElementById('statTotalArticles').textContent = articles.length;
+            document.getElementById('statTotalViews').textContent = totalViews.toLocaleString();
+            document.getElementById('statHeroCount').textContent = articles.filter(a => a.featured).length;
+            document.getElementById('statBreakingStatus').textContent = settings.breakingEnabled ? "Yoniq" : "O‘chiq";
+
+            // Articles Table
+            document.getElementById('adminArticlesTable').innerHTML = articles.map(a => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td class="p-3">
+                        <div class="flex items-center gap-2.5">
+                            <img src="${a.image}" class="w-10 h-10 rounded-lg object-cover shrink-0 bg-slate-200" onerror="this.src='https://placehold.co/80x80/0d2b5c/fff?text=UZ'"/>
+                            <div class="min-w-0">
+                                <p class="font-bold text-slate-900 dark:text-white line-clamp-1">${a.title}</p>
+                                ${a.featured ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">HERO</span>' : ''}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-3 hidden sm:table-cell text-slate-600 dark:text-slate-300">${a.category}</td>
+                    <td class="p-3 hidden md:table-cell text-slate-500">${a.date}</td>
+                    <td class="p-3 text-center font-bold">${(Number(a.views) || 0).toLocaleString()}</td>
+                    <td class="p-3 text-right whitespace-nowrap space-x-1">
+                        <button onclick="setHeroArticle(${a.id})" title="Asosiy qilish" class="px-2 py-1 rounded bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold cursor-pointer">★</button>
+                        <button onclick="editAdminArticle(${a.id})" title="Tahrirlash" class="px-2 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold cursor-pointer">✎</button>
+                        <button onclick="deleteAdminArticle(${a.id})" title="O‘chirish" class="px-2 py-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold cursor-pointer">✕</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Settings fields
+            document.getElementById('setBreakingEnabled').checked = settings.breakingEnabled;
+            document.getElementById('setBreakingText').value = settings.breakingText;
+            document.getElementById('setTgChannel').value = settings.tgChannel;
+            document.getElementById('setTgBot').value = settings.tgBot;
+            document.getElementById('setTgAds').value = settings.tgAds;
+        }
+
+        function openNewArticleForm() {
+            document.getElementById('adminArticleForm').reset();
+            uploadedArticleImage = '';
+            showArticleImagePreview('');
+            document.getElementById('editArticleId').value = '';
+            document.getElementById('formHeading').textContent = 'Yangi maqola qo‘shish';
+            switchAdminTab('form');
+        }
+
+        function editAdminArticle(id) {
+            const a = articles.find(item => item.id === id);
+            if (!a) return;
+            document.getElementById('editArticleId').value = a.id;
+            document.getElementById('formHeading').textContent = 'Maqolani tahrirlash';
+            document.getElementById('formTitle').value = a.title;
+            document.getElementById('formCategory').value = a.category;
+            document.getElementById('formAuthor').value = a.author || 'Таҳририят';
+            uploadedArticleImage = (a.image && a.image.startsWith('data:image/')) ? a.image : '';
+            document.getElementById('formImage').value = uploadedArticleImage ? '' : (a.image || '');
+            document.getElementById('formImageFile').value = '';
+            showArticleImagePreview(uploadedArticleImage || a.image || '');
+            document.getElementById('formSummary').value = a.summary;
+            document.getElementById('formBody').value = Array.isArray(a.body) ? a.body.join('\n') : a.body;
+            document.getElementById('formFeatured').checked = !!a.featured;
+            document.getElementById('formBreaking').checked = false;
+            switchAdminTab('form');
+        }
+
+        function setPresetImg(url) {
+            uploadedArticleImage = '';
+            document.getElementById('formImageFile').value = '';
+            document.getElementById('formImage').value = url;
+            showArticleImagePreview(url);
+        }
+
+        function saveAdminArticle(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editArticleId').value;
+            const title = document.getElementById('formTitle').value.trim();
+            const category = document.getElementById('formCategory').value;
+            const author = document.getElementById('formAuthor').value.trim() || 'Таҳририят';
+            const image = uploadedArticleImage || document.getElementById('formImage').value.trim() || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=900&q=80';
+            const summary = document.getElementById('formSummary').value.trim();
+            const body = document.getElementById('formBody').value.split('\n').map(s => s.trim()).filter(Boolean);
+            const featured = document.getElementById('formFeatured').checked;
+            const isBreaking = document.getElementById('formBreaking').checked;
+
+            if (featured) articles.forEach(a => a.featured = false);
+            if (isBreaking) {
+                settings.breakingEnabled = true;
+                settings.breakingText = title;
+            }
+
+            if (editId) {
+                const idx = articles.findIndex(a => a.id == editId);
+                if (idx !== -1) {
+                    articles[idx] = { ...articles[idx], title, category, author, image, summary, body, featured };
+                }
+                showToast("Maqola yangilandi!");
+            } else {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                const mo = String(now.getMonth() + 1).padStart(2, '0');
+                const yyyy = now.getFullYear();
+                articles.unshift({
+                    id: Date.now(),
+                    title, category, author, image, summary, body, featured,
+                    date: `${hh}:${mm} / ${dd}.${mo}.${yyyy}`,
+                    time: `${hh}:${mm}`,
+                    views: 1
+                });
+                showToast("Yangi maqola nashr qilindi!");
+            }
+
+            persistData();
+            renderSite();
+            switchAdminTab('articles');
+        }
+
+        function setHeroArticle(id) {
+            articles.forEach(a => a.featured = (a.id === id));
+            persistData();
+            renderSite();
+            renderAdminData();
+            showToast("Asosiy (Hero) maqola o‘zgartirildi!");
+        }
+
+        function deleteAdminArticle(id) {
+            if (articles.length <= 1) {
+                showToast("Kamida 1 ta maqola qolishi kerak!");
+                return;
+            }
+            articles = articles.filter(a => a.id !== id);
+            persistData();
+            renderSite();
+            renderAdminData();
+            showToast("Maqola o‘chirildi!");
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            settings.breakingEnabled = document.getElementById('setBreakingEnabled').checked;
+            settings.breakingText = document.getElementById('setBreakingText').value.trim();
+            settings.tgChannel = document.getElementById('setTgChannel').value.trim() || DEFAULT_SETTINGS.tgChannel;
+            settings.tgBot = document.getElementById('setTgBot').value.trim() || DEFAULT_SETTINGS.tgBot;
+            settings.tgAds = document.getElementById('setTgAds').value.trim() || DEFAULT_SETTINGS.tgAds;
+            persistData();
+            renderSite();
+            renderAdminData();
+            showToast("Sozlamalar saqlandi!");
+        }
+
+        function resetDemoData() {
+            articles = JSON.parse(JSON.stringify(DEFAULT_ARTICLES));
+            settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+            persistData();
+            renderSite();
+            renderAdminData();
+            showToast("Demo ma’lumotlar tiklandi!");
+        }
+
+        // ================= UTILITIES =================
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+            document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+        }
+
+        function toggleCompact() {
+            document.body.classList.toggle('compact-mode');
+        }
+
+        function copyShareLink() {
+            const temp = document.createElement('input');
+            temp.value = `https://${settings.tgChannel.replace(/^https?:\/\//, '')}`;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(I18N[currentLang].copied);
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        init();
+    </script>
+</body>
+</html>
